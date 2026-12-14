@@ -45,6 +45,8 @@ def build_parser():
     p.add_argument("--no-canals", action="store_true", help="lagoon: do not cut canals through islands")
     p.add_argument("--causeways", type=float, default=0.4, help="lagoon: chance 0..1 of a land bridge per island")
     p.add_argument("--no-mainland", action="store_true", help="lagoon: no hilly mainland strip")
+    p.add_argument("--town-layout", choices=["original", "better", "2x2", "3x3", "random"], default=None,
+                   help="road layout of the towns in the built .scn")
     p.add_argument("--preview", action="store_true", help="also write a coloured preview PNG")
     return p
 
@@ -90,7 +92,9 @@ def main(argv=None):
 def make_scn(args, png, towns, size, stem, peak, seed):
     scn = openttd_run.personal_dir() / "scenario" / f"{stem}.scn"
     res = openttd_run.build_scenario(png, towns, scn, size_xy=size, peak=peak, year=args.year,
-                                     climate=args.climate, seed=seed, openttd=args.openttd)
+                                     climate=args.climate, seed=seed,
+                                     town_layout=None if args.town_layout is None else
+                                     ["original", "better", "2x2", "3x3", "random"].index(args.town_layout), openttd=args.openttd)
     if res.get("failed_names"):
         print("  not placed:", res["failed_names"])
     if res.get("extra_names"):

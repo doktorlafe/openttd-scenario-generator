@@ -118,7 +118,7 @@ def install_gamescript(towns: list[Town], game_dir: Path) -> Path:
 
 def build_scenario(heightmap: Path, towns: list[Town], out_scn: Path, *, size_xy: tuple[int, int],
                    peak: int, year: int, climate: int = 0, industries: int | None = None,
-                   seed: int = 1, openttd: str | None = None, timeout: float = 600, log=print) -> dict:
+                   seed: int = 1, town_layout: int | None = None, openttd: str | None = None, timeout: float = 600, log=print) -> dict:
     exe = find_openttd(openttd)
     pdir = personal_dir()
     password = os.urandom(8).hex()
@@ -127,7 +127,9 @@ def build_scenario(heightmap: Path, towns: list[Town], out_scn: Path, *, size_xy
     install_gamescript(towns, work / "game")   # with -c, OpenTTD uses the config's folder as personal dir
     w, h = size_xy
     ind = f"industry_density = {industries}\n" if industries is not None else ""
+    lay = f"[economy]\ntown_layout = {town_layout}\n" if town_layout is not None else ""
     (work / "openttd.cfg").write_text(f"""[misc]
+{lay}
 [game_creation]
 map_x = {w.bit_length() - 1}
 map_y = {h.bit_length() - 1}
