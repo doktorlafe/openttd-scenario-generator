@@ -422,6 +422,10 @@ function color(v) {
   }
   return [255, 255, 255];
 }
+function slug(t) {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "").slice(0, 40);
+}
 function render(hf, W, H, towns, stem) {
   // grayscale heightmap PNG
   const g = document.createElement("canvas"); g.width = W; g.height = H;
@@ -465,7 +469,7 @@ $("gen").onclick = async () => {
       status(T("processing"));
       const hf = elevToHeight(el, W, H);
       const towns = await realTowns(b, hf, W, H);
-      render(hf, W, H, towns, `real_${center.lat.toFixed(2)}_${center.lng.toFixed(2)}_${$("km").value}km_${W}`);
+      render(hf, W, H, towns, `${slug($("q").value) || `real_${center.lat.toFixed(2)}_${center.lng.toFixed(2)}`}_${$("km").value}km_${W}`);
       status(T("doneReal", towns.length, (+$("km").value * 1000 / W).toFixed(0)));
     } else {
       status(T("generating"));
