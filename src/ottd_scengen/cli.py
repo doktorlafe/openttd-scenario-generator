@@ -31,6 +31,10 @@ def build_parser():
     p.add_argument("--name", default="scenario", help="output file prefix")
     p.add_argument("--region", default=None, help="real-world region (e.g. olomoucky) instead of procedural")
     p.add_argument("--town-scale", type=float, default=0.04, help="region: game pop = real pop * scale")
+    p.add_argument("--town-size", type=float, default=1.0,
+                   help="multiplier for in-game town sizes (0.25 very small, 0.5 small, 1 medium, 2 large, 4 very large)")
+    p.add_argument("--town-max", type=int, default=3000, help="largest in-game town target population")
+    p.add_argument("--town-min", type=int, default=100, help="smallest in-game town target population")
     p.add_argument("--scenario", action="store_true",
                    help="also build a finished .scn by running OpenTTD headless (puts it in Documents/OpenTTD/scenario)")
     p.add_argument("--openttd", default=None, help="path to openttd.exe (autodetected)")
@@ -50,7 +54,8 @@ def main(argv=None):
     w, h = args.size
     hf = terrain.generate(w, h, terrain.PRESETS[args.preset], rng, args.land, args.mountains)
     n = args.towns if args.towns is not None else max(4, w * h // 6000)
-    towns = towns_mod.place_towns(hf, n, rng, city_ratio=args.city_ratio)
+    towns = towns_mod.place_towns(hf, n, rng, city_ratio=args.city_ratio, size=args.town_size,
+                                  pop_min=args.town_min, pop_max=args.town_max)
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.name}_{args.preset}_{w}x{h}_s{seed}"
@@ -85,7 +90,8 @@ def run_region(args):
     print(f"downloading/caching elevation tiles for {reg['title']} ...")
     elev = real.elevation_grid(bbox, w, h)
     hf = real.to_height_field(elev, reg["floor_m"], reg["peak_m"])
-    towns = real.region_towns(reg, args.town_scale, cap=3000, city_pop=20000)
+    towns = real.region_towns(reg, args.town_scale * args.town_size, cap=args.town_max, city_pop=20000,
+                              floor=args.town_min)
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.region}_{w}x{h}"
     export.write_heightmap(hf, args.out / f"{stem}.png")

@@ -30,6 +30,8 @@ ottd-scengen --size 512 --seed 42 --preset archipelago --towns 30 --scenario
 | `--size` | `N` nebo `ŠxV`, mocniny 2 od 64 do 4096 |
 | `--preset` | `continent`, `archipelago`, `highlands`, `lowland` |
 | `--seed`, `--land`, `--mountains`, `--towns`, `--city-ratio` | ladění smyšlené krajiny |
+| `--town-size` | velikost měst: 0.25 velmi malá, 0.5 malá, 1 střední, 2 velká, 4 velmi velká |
+| `--town-max`, `--town-min` | největší a nejmenší cílový počet obyvatel ve hře (výchozí 3000 a 100) |
 | `--region` | skutečný region ze složky `src/ottd_scengen/regions/` (zatím `olomoucky`) |
 | `--scenario` | vyrobí hotový `.scn` přes OpenTTD na pozadí |
 | `--peak` | výška nejvyššího vrcholu ve výškových úrovních OpenTTD |

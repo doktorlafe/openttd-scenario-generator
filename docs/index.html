@@ -54,9 +54,6 @@
       <label for="minpop">Nejmenší obec (obyvatel)</label>
       <div class="hint">OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.</div>
       <input id="minpop" type="number" min="0" value="1500">
-      <label for="scale">Měřítko populace ve hře</label>
-      <input id="scale" type="number" step="0.01" min="0.01" max="1" value="0.04">
-      <div class="hint">Menší číslo = menší města. Olomouc (100 tis.) při 0.04 cílí na ~3000 obyvatel.</div>
     </div>
 
     <div id="procForm" style="display:none">
@@ -73,6 +70,19 @@
       <input id="ntowns" type="number" min="0" max="500" value="30">
     </div>
 
+    <label for="townsize">Velikost měst ve hře</label>
+    <select id="townsize">
+      <option value="0.25">Velmi malá</option>
+      <option value="0.5">Malá</option>
+      <option value="1" selected>Střední</option>
+      <option value="2">Velká</option>
+      <option value="4">Velmi velká</option>
+    </select>
+    <div class="row">
+      <div><label for="maxpop">Největší město</label><input id="maxpop" type="number" min="100" max="50000" value="3000"></div>
+      <div><label for="mingame">Nejmenší obec</label><input id="mingame" type="number" min="0" max="5000" value="100"></div>
+    </div>
+    <div class="hint">Cílový počet obyvatel ve hře. Střední: Olomouc (100 tis.) ≈ 3000. OpenTTD každé město zakládá aspoň jako „malé“ a přistavuje po 10 domech, takže malé obce cíl mírně přestřelí.</div>
     <label for="size">Velikost mapy (políček)</label>
     <select id="size">
       <option>256</option><option selected>512</option><option>1024</option><option>2048</option>
@@ -247,8 +257,13 @@ function ottdName(n) {
   n = n.split(",")[0].trim();
   return [...n].length > 31 ? [...n].slice(0, 31).join("").trim() : n;
 }
+// target in-game population, scaled by the chosen town size and clamped to the min/max fields
+function gamePop(base) {
+  const f = +$("townsize").value, lo = +$("mingame").value || 0, hi = Math.max(lo, +$("maxpop").value || 3000);
+  return Math.round(Math.min(hi, Math.max(lo, base * f)));
+}
 async function realTowns(b, hf, W, H) {
-  const minpop = +$("minpop").value, scale = +$("scale").value;
+  const minpop = +$("minpop").value;
   status("Načítám obce z OpenStreetMap…");
   let places = await overpassPlaces(b);
   if (!places) { status("OpenStreetMap neodpovídá, načítám obce z Wikidat…"); places = await wikidataPlaces(b, minpop); }
@@ -266,7 +281,7 @@ async function realTowns(b, hf, W, H) {
     if (kept.some(k => Math.hypot((k.x - x) * kmX, (k.y - y) * kmY) < 3)) continue;
     if (tooClose(kept, tx, ty, W, H)) continue;
     names.add(name);
-    kept.push({ name, population: Math.round(Math.min(3000, Math.max(100, p.pop * scale))), city: p.pop >= 20000,
+    kept.push({ name, population: gamePop(p.pop * 0.04), city: p.pop >= 20000,
                 x: +x.toFixed(5), y: +y.toFixed(5) });
     if (kept.length >= 600) break;
   }
@@ -341,7 +356,7 @@ function procTowns(hf, W, H, n, rand) {
     let nm; do nm = SYL1[Math.floor(rand() * SYL1.length)] + SYL2[Math.floor(rand() * SYL2.length)]; while (names.has(nm) && names.size < 200);
     names.add(nm);
     const city = k < Math.max(1, Math.round(pick.length * .15));
-    return { name: nm, population: city ? 1500 + Math.floor(rand() * 2500) : 150 + Math.floor(rand() * 700), city,
+    return { name: nm, population: gamePop(city ? 1500 + Math.floor(rand() * 2500) : 150 + Math.floor(rand() * 700)), city,
              x: +(c.i / (W - 1)).toFixed(5), y: +(c.j / (H - 1)).toFixed(5) };
   });
 }

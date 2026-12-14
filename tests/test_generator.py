@@ -41,3 +41,12 @@ def test_cli(tmp_path):
     assert im.mode == "L" and im.size == (128, 256)
     data = json.loads(next(tmp_path.glob("*_towns.json")).read_text(encoding="utf-8"))
     assert all(set(d) == {"name", "population", "city", "x", "y"} for d in data)
+
+
+def test_town_size_options():
+    rng = np.random.default_rng(2)
+    hf = terrain.generate(256, 256, terrain.PRESETS["continent"], rng)
+    small = towns.place_towns(hf, 8, np.random.default_rng(9), size=0.25, pop_min=50, pop_max=400)
+    big = towns.place_towns(hf, 8, np.random.default_rng(9), size=4, pop_min=50, pop_max=400)
+    assert all(50 <= t.population <= 400 for t in small + big)
+    assert sum(t.population for t in small) < sum(t.population for t in big)

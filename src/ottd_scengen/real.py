@@ -70,14 +70,14 @@ def available_regions() -> list[str]:
     return sorted(p.name[:-5] for p in resources.files("ottd_scengen.regions").iterdir() if p.name.endswith(".json"))
 
 
-def region_towns(region: dict, scale: float, cap: int, city_pop: int) -> list[Town]:
+def region_towns(region: dict, scale: float, cap: int, city_pop: int, floor: int = 100) -> list[Town]:
     w, s, e, n = region["bbox"]
     out = []
     for t in region["towns"]:
         x = (t["lon"] - w) / (e - w)
         y = (n - t["lat"]) / (n - s)
         if 0 <= x <= 1 and 0 <= y <= 1:
-            out.append(Town(t["name"].split(",")[0].strip()[:31], int(min(cap, max(100, t["pop"] * scale))), t["pop"] >= city_pop,
+            out.append(Town(t["name"].split(",")[0].strip()[:31], int(min(cap, max(floor, t["pop"] * scale))), t["pop"] >= city_pop,
                             round(x, 5), round(y, 5)))
     return out
 
