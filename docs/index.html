@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,63 +31,68 @@
   .dl a { display:inline-block; margin:8px 8px 0 0; padding:8px 12px; border-radius:8px; background:#e9efe9; color:var(--acc); text-decoration:none; font-weight:600; }
   .howto { margin-top:16px; font-size:14px; } .howto code { background:#eee; padding:1px 4px; border-radius:4px; }
   .hint { color:var(--mut); font-size:12px; margin-top:4px; }
+  .lang button { padding:4px 10px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; font:600 13px system-ui; margin-left:4px; }
+  .lang button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
 </style>
 </head>
 <body>
 <header>
-  <h1>OpenTTD Scenario Generator</h1>
-  <p>Vyber místo na mapě, nebo si nech vygenerovat smyšlenou krajinu. Stáhneš heightmapu a soubor s městy, které vanilla OpenTTD (14+) načte ve Scenario Editoru bez modů.</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h1>OpenTTD Scenario Generator</h1>
+    <div class="lang"><button id="langEn">EN</button><button id="langCs">CZ</button></div>
+  </div>
+  <p data-i18n="intro"></p>
 </header>
 <main>
   <section class="panel">
     <div class="tabs">
-      <button id="tabReal" class="on">Skutečné místo</button>
-      <button id="tabProc">Smyšlená krajina</button>
+      <button id="tabReal" class="on" data-i18n="tabReal"></button>
+      <button id="tabProc" data-i18n="tabProc"></button>
     </div>
 
     <div id="realForm">
-      <label for="q">Hledat místo</label>
-      <div class="row"><input id="q" placeholder="např. Olomouc, Alpy, Tasmánie"><button class="go" style="margin:0;flex:0 0 80px" id="qBtn">Najít</button></div>
-      <div class="hint">Nebo klikni do mapy. Čtverec ukazuje oblast, která se vygeneruje.</div>
-      <label for="km">Šířka oblasti (km)</label>
+      <label for="q" data-i18n="search"></label>
+      <div class="row"><input id="q" data-i18n-ph="searchPh"><button class="go" style="margin:0;flex:0 0 80px" id="qBtn" data-i18n="find"></button></div>
+      <div class="hint" data-i18n="clickHint"></div>
+      <label for="km" data-i18n="areaKm"></label>
       <input id="km" type="number" min="10" max="1000" value="130">
-      <label for="minpop">Nejmenší obec (obyvatel)</label>
-      <div class="hint">OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.</div>
+      <label for="minpop" data-i18n="minpop"></label>
+      <div class="hint" data-i18n="minpopHint"></div>
       <input id="minpop" type="number" min="0" value="1500">
     </div>
 
     <div id="procForm" style="display:none">
-      <label for="preset">Typ krajiny</label>
+      <label for="preset" data-i18n="preset"></label>
       <select id="preset">
-        <option value="continent">Kontinent</option>
-        <option value="archipelago">Souostroví</option>
-        <option value="highlands">Vysočina</option>
-        <option value="lowland">Nížina</option>
+        <option value="continent" data-i18n="pContinent"></option>
+        <option value="archipelago" data-i18n="pArchipelago"></option>
+        <option value="highlands" data-i18n="pHighlands"></option>
+        <option value="lowland" data-i18n="pLowland"></option>
       </select>
       <label for="seed">Seed</label>
       <input id="seed" type="number" value="42">
-      <label for="ntowns">Počet měst</label>
+      <label for="ntowns" data-i18n="ntowns"></label>
       <input id="ntowns" type="number" min="0" max="500" value="30">
     </div>
 
-    <label for="townsize">Velikost měst ve hře</label>
+    <label for="townsize" data-i18n="townsize"></label>
     <select id="townsize">
-      <option value="0.25">Velmi malá</option>
-      <option value="0.5">Malá</option>
-      <option value="1" selected>Střední</option>
-      <option value="2">Velká</option>
-      <option value="4">Velmi velká</option>
+      <option value="0.25" data-i18n="sz1"></option>
+      <option value="0.5" data-i18n="sz2"></option>
+      <option value="1" selected data-i18n="sz3"></option>
+      <option value="2" data-i18n="sz4"></option>
+      <option value="4" data-i18n="sz5"></option>
     </select>
     <div class="row">
-      <div><label for="maxpop">Největší město</label><input id="maxpop" type="number" min="100" max="50000" value="3000"></div>
-      <div><label for="mingame">Nejmenší obec</label><input id="mingame" type="number" min="0" max="5000" value="100"></div>
+      <div><label for="maxpop" data-i18n="maxpop"></label><input id="maxpop" type="number" min="100" max="50000" value="3000"></div>
+      <div><label for="mingame" data-i18n="mingame"></label><input id="mingame" type="number" min="0" max="5000" value="100"></div>
     </div>
-    <div class="hint">Cílový počet obyvatel ve hře. Střední: Olomouc (100 tis.) ≈ 3000. OpenTTD každé město zakládá aspoň jako „malé“ a přistavuje po 10 domech, takže malé obce cíl mírně přestřelí.</div>
-    <label for="size">Velikost mapy (políček)</label>
+    <div class="hint" data-i18n="sizeHint"></div>
+    <label for="size" data-i18n="mapsize"></label>
     <select id="size">
       <option>256</option><option selected>512</option><option>1024</option><option>2048</option>
     </select>
-    <button class="go" id="gen">Vygenerovat</button>
+    <button class="go" id="gen" data-i18n="generate"></button>
     <div id="status"></div>
   </section>
 
@@ -96,15 +101,7 @@
     <div class="out panel" id="out">
       <canvas id="prev"></canvas>
       <div class="dl" id="dl"></div>
-      <div class="howto">
-        <b>Jak to dostat do hry</b>
-        <ol>
-          <li>Oba soubory dej do <code>Dokumenty\OpenTTD\scenario\heightmap\</code>.</li>
-          <li>OpenTTD → <b>Scenario Editor</b> → <b>Load heightmap</b>. Velikost mapy nastav podle souboru, <b>Rotation: Clockwise</b>, města a průmysl na <b>None</b>.<br><small>Pozor: v OpenTTD 15.3 a starších import měst při rotaci Counter clockwise shodí hru (<a href="https://github.com/OpenTTD/OpenTTD/issues/15486">chyba #15486</a>).</small></li>
-          <li>V editoru otevři <b>Town generation</b> → <b>Load town data</b> → vyber <code>*_towns.json</code>.</li>
-          <li>Ulož přes <b>Save scenario</b>. Hotový <code>.scn</code> včetně průmyslu umí vyrobit i <a href="https://github.com/doktorlafe/openttd-scenario-generator">program pro počítač</a>.</li>
-        </ol>
-      </div>
+      <div class="howto" data-i18n="howto"></div>
     </div>
   </section>
 </main>
@@ -112,6 +109,60 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const I18N = {
+  en: {
+    intro: "Pick a place on the map, or let it generate an imaginary landscape. You get a heightmap and a town file that vanilla OpenTTD (14+) loads in the Scenario Editor, no mods needed.",
+    tabReal: "Real place", tabProc: "Imaginary land", search: "Search for a place", searchPh: "e.g. Olomouc, Alps, Tasmania", find: "Find",
+    clickHint: "Or click the map. The square shows the area that will be generated.", areaKm: "Area width (km)",
+    minpop: "Smallest settlement (inhabitants)", minpopHint: "OpenTTD needs at least 20 tiles between towns, so in densely populated areas only the larger places are used.",
+    preset: "Landscape type", pContinent: "Continent", pArchipelago: "Archipelago", pHighlands: "Highlands", pLowland: "Lowland", ntowns: "Number of towns",
+    townsize: "Town size in game", sz1: "Very small", sz2: "Small", sz3: "Medium", sz4: "Large", sz5: "Very large",
+    maxpop: "Largest town", mingame: "Smallest town",
+    sizeHint: "Target in-game population. Medium: a city of 100k ≈ 3000. OpenTTD founds every town at least as 'small' and grows it 10 houses at a time, so tiny villages overshoot a bit.",
+    mapsize: "Map size (tiles)", generate: "Generate",
+    howto: `<b>How to get it into the game</b><ol>
+      <li>Put both files into <code>Documents\\OpenTTD\\scenario\\heightmap\\</code>.</li>
+      <li>OpenTTD → <b>Scenario Editor</b> → <b>Load heightmap</b>. Set the map size to match the file, <b>Rotation: Clockwise</b>, towns and industries to <b>None</b>.<br><small>Note: in OpenTTD 15.3 and older, importing towns with Counter clockwise rotation crashes the game (<a href="https://github.com/OpenTTD/OpenTTD/issues/15486">bug #15486</a>).</small></li>
+      <li>In the editor open <b>Town generation</b> → <b>Load town data</b> → pick <code>*_towns.json</code>.</li>
+      <li>Save with <b>Save scenario</b>. The <a href="https://github.com/doktorlafe/openttd-scenario-generator">desktop program</a> can also build a finished <code>.scn</code> including industries.</li></ol>`,
+    searching: "Searching…", notFound: "Place not found.", elev: (a, b) => `Elevation data ${a}/${b}`,
+    loadingTowns: "Loading settlements from OpenStreetMap…", wikidata: "OpenStreetMap is not responding, loading settlements from Wikidata…",
+    processing: "Processing terrain…", generating: "Generating…",
+    doneReal: (n, m) => `Done: ${n} settlements, ${m} m per tile.`, doneProc: n => `Done: ${n} towns.`, error: "Error: ",
+    dlPng: "Heightmap (PNG)", dlTowns: n => `Towns (${n})`, townsFail: "could not load settlements",
+  },
+  cs: {
+    intro: "Vyber místo na mapě, nebo si nech vygenerovat smyšlenou krajinu. Stáhneš heightmapu a soubor s městy, které vanilla OpenTTD (14+) načte ve Scenario Editoru bez modů.",
+    tabReal: "Skutečné místo", tabProc: "Smyšlená krajina", search: "Hledat místo", searchPh: "např. Olomouc, Alpy, Tasmánie", find: "Najít",
+    clickHint: "Nebo klikni do mapy. Čtverec ukazuje oblast, která se vygeneruje.", areaKm: "Šířka oblasti (km)",
+    minpop: "Nejmenší obec (obyvatel)", minpopHint: "OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.",
+    preset: "Typ krajiny", pContinent: "Kontinent", pArchipelago: "Souostroví", pHighlands: "Vysočina", pLowland: "Nížina", ntowns: "Počet měst",
+    townsize: "Velikost měst ve hře", sz1: "Velmi malá", sz2: "Malá", sz3: "Střední", sz4: "Velká", sz5: "Velmi velká",
+    maxpop: "Největší město", mingame: "Nejmenší obec",
+    sizeHint: "Cílový počet obyvatel ve hře. Střední: Olomouc (100 tis.) ≈ 3000. OpenTTD každé město zakládá aspoň jako „malé“ a přistavuje po 10 domech, takže malé obce cíl mírně přestřelí.",
+    mapsize: "Velikost mapy (políček)", generate: "Vygenerovat",
+    howto: `<b>Jak to dostat do hry</b><ol>
+      <li>Oba soubory dej do <code>Dokumenty\\OpenTTD\\scenario\\heightmap\\</code>.</li>
+      <li>OpenTTD → <b>Scenario Editor</b> → <b>Load heightmap</b>. Velikost mapy nastav podle souboru, <b>Rotation: Clockwise</b>, města a průmysl na <b>None</b>.<br><small>Pozor: v OpenTTD 15.3 a starších import měst při rotaci Counter clockwise shodí hru (<a href="https://github.com/OpenTTD/OpenTTD/issues/15486">chyba #15486</a>).</small></li>
+      <li>V editoru otevři <b>Town generation</b> → <b>Load town data</b> → vyber <code>*_towns.json</code>.</li>
+      <li>Ulož přes <b>Save scenario</b>. Hotový <code>.scn</code> včetně průmyslu umí vyrobit i <a href="https://github.com/doktorlafe/openttd-scenario-generator">program pro počítač</a>.</li></ol>`,
+    searching: "Hledám…", notFound: "Místo nenalezeno.", elev: (a, b) => `Výšková data ${a}/${b}`,
+    loadingTowns: "Načítám obce z OpenStreetMap…", wikidata: "OpenStreetMap neodpovídá, načítám obce z Wikidat…",
+    processing: "Zpracovávám terén…", generating: "Generuji…",
+    doneReal: (n, m) => `Hotovo: ${n} obcí, ${m} m na políčko.`, doneProc: n => `Hotovo: ${n} měst.`, error: "Chyba: ",
+    dlPng: "Heightmapa (PNG)", dlTowns: n => `Města (${n})`, townsFail: "nepodařilo se načíst obce",
+  },
+};
+let lang = localStorage.getItem("lang") || (/^cs|^sk/i.test(navigator.language || "") ? "cs" : "en");
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === "function" ? v(...a) : v; };
+function applyLang(l) {
+  lang = l; localStorage.setItem("lang", l); document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(e => e.innerHTML = T(e.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
+  $("langEn").classList.toggle("on", l === "en"); $("langCs").classList.toggle("on", l === "cs");
+  if (lastDl) lastDl();
+}
+let lastDl = null;
 let mode = "real";
 $("tabReal").onclick = () => setMode("real");
 $("tabProc").onclick = () => setMode("proc");
@@ -145,10 +196,10 @@ $("km").oninput = drawRect;
 drawRect();
 $("qBtn").onclick = async () => {
   const q = $("q").value.trim(); if (!q) return;
-  status("Hledám…");
+  status(T("searching"));
   const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q));
   const j = await r.json();
-  if (!j.length) return status("Místo nenalezeno.");
+  if (!j.length) return status(T("notFound"));
   center = L.latLng(+j[0].lat, +j[0].lon);
   map.setView(center, 8); drawRect(); status(j[0].display_name);
 };
@@ -176,7 +227,7 @@ async function elevation(b, W, H) {
   const cv = new OffscreenCanvas(MW, MH), cx = cv.getContext("2d", { willReadFrequently: true });
   const jobs = []; let done = 0, total = (tx1 - tx0 + 1) * (ty1 - ty0 + 1);
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++)
-    jobs.push(loadImg(TILE(z, tx, ty)).then(img => { cx.drawImage(img, (tx - tx0) * 256, (ty - ty0) * 256); status(`Výšková data ${++done}/${total}`); }));
+    jobs.push(loadImg(TILE(z, tx, ty)).then(img => { cx.drawImage(img, (tx - tx0) * 256, (ty - ty0) * 256); status(T("elev", ++done, total)); }));
   await Promise.all(jobs);
   const px = cx.getImageData(0, 0, MW, MH).data;
   const elevAt = (x, y) => { const i = (y * MW + x) * 4; return px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768; };
@@ -264,9 +315,9 @@ function gamePop(base) {
 }
 async function realTowns(b, hf, W, H) {
   const minpop = +$("minpop").value;
-  status("Načítám obce z OpenStreetMap…");
+  status(T("loadingTowns"));
   let places = await overpassPlaces(b);
-  if (!places) { status("OpenStreetMap neodpovídá, načítám obce z Wikidat…"); places = await wikidataPlaces(b, minpop); }
+  if (!places) { status(T("wikidata")); places = await wikidataPlaces(b, minpop); }
   places = places.filter(p => p.pop >= minpop).sort((a, c) => c.pop - a.pop);
   // drop duplicates and city districts: anything within ~3 km of a bigger place
   const kmX = (b.e - b.w) * 111.32 * Math.cos((b.n + b.s) / 2 * Math.PI / 180), kmY = (b.n - b.s) * 111.32;
@@ -393,9 +444,14 @@ function render(hf, W, H, towns, stem) {
     const ottd = towns.map(t => ({ name: t.name, population: t.population, city: t.city, x: t.y, y: t.x }));
     const json = new Blob([JSON.stringify(ottd, null, 2)], { type: "application/json" });
     $("dl").innerHTML = "";
-    for (const [blob, name, label] of [[png, stem + ".png", "Heightmapa (PNG)"], [json, stem + "_towns.json", `Města (${towns.length})`]]) {
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = "⬇ " + label; $("dl").append(a);
-    }
+    const pngUrl = URL.createObjectURL(png), jsonUrl = URL.createObjectURL(json);
+    lastDl = () => {
+      $("dl").innerHTML = "";
+      for (const [url, name, label] of [[pngUrl, stem + ".png", T("dlPng")], [jsonUrl, stem + "_towns.json", T("dlTowns", towns.length)]]) {
+        const a = document.createElement("a"); a.href = url; a.download = name; a.textContent = "⬇ " + label; $("dl").append(a);
+      }
+    };
+    lastDl();
   }, "image/png");
 }
 
@@ -406,22 +462,25 @@ $("gen").onclick = async () => {
     if (mode === "real") {
       const b = bbox();
       const el = await elevation(b, W, H);
-      status("Zpracovávám terén…");
+      status(T("processing"));
       const hf = elevToHeight(el, W, H);
       const towns = await realTowns(b, hf, W, H);
       render(hf, W, H, towns, `real_${center.lat.toFixed(2)}_${center.lng.toFixed(2)}_${$("km").value}km_${W}`);
-      status(`Hotovo: ${towns.length} obcí, ${(+$("km").value * 1000 / W).toFixed(0)} m na políčko.`);
+      status(T("doneReal", towns.length, (+$("km").value * 1000 / W).toFixed(0)));
     } else {
-      status("Generuji…");
+      status(T("generating"));
       await new Promise(r => setTimeout(r, 20));
       const seed = +$("seed").value, { hf, rand } = procedural(W, H, $("preset").value, seed);
       const towns = procTowns(hf, W, H, +$("ntowns").value, rand);
       render(hf, W, H, towns, `${$("preset").value}_${W}_s${seed}`);
-      status(`Hotovo: ${towns.length} měst.`);
+      status(T("doneProc", towns.length));
     }
-  } catch (e) { status("Chyba: " + e.message); console.error(e); }
+  } catch (e) { status(T("error") + e.message); console.error(e); }
   $("gen").disabled = false;
 };
+$("langEn").onclick = () => applyLang("en");
+$("langCs").onclick = () => applyLang("cs");
+applyLang(lang);
 </script>
 </body>
 </html>

@@ -1,14 +1,16 @@
 # OpenTTD Scenario Generator
 
-Generátor scénářů pro **vanilla OpenTTD (14+)**, bez NewGRF a bez modů.
+*[Česká verze](README.cs.md)*
 
-- **Skutečná místa:** terén z veřejných výškových dat (AWS Terrain Tiles) a obce z OpenStreetMap, na přesných souřadnicích.
-- **Smyšlená krajina:** procedurální kontinenty, souostroví, vysočiny nebo nížiny.
-- **Hotový scénář `.scn`:** program spustí OpenTTD na pozadí. Hra vygeneruje svět s průmyslem, Game Script postaví města na přesných místech a výsledek se uloží jako scénář.
+A scenario generator for **vanilla OpenTTD (14+)**, with no NewGRFs or mods.
 
-**Webová verze** (bez instalace, vyrobí heightmapu a soubor s městy): https://doktorlafe.github.io/openttd-scenario-generator/
+- **Real places:** terrain from public elevation data (AWS Terrain Tiles) and settlements from OpenStreetMap / Wikidata, placed at their exact coordinates.
+- **Imaginary land:** procedural continents, archipelagos, highlands or lowlands.
+- **Finished `.scn` scenario:** the program runs OpenTTD headless. The game generates the world with industries, a Game Script founds the towns at their exact spots, and the result is saved as a scenario.
 
-## Instalace (Windows, Python 3.10+)
+**Web version** (no install, produces a heightmap and a town file): https://doktorlafe.github.io/openttd-scenario-generator/
+
+## Install (Windows, Python 3.10+)
 ```
 git clone https://github.com/doktorlafe/openttd-scenario-generator
 cd openttd-scenario-generator
@@ -16,59 +18,61 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[test]"
 ```
 
-## Použití
+## Usage
 ```
-# hotový scénář Olomouckého kraje -> Dokumenty\OpenTTD\scenario\olomoucky_1024x1024.scn
+# finished scenario of the Olomouc Region -> Documents\OpenTTD\scenario\olomoucky_1024x1024.scn
 ottd-scengen --region olomoucky --size 1024 --scenario --preview
 
-# smyšlená krajina
+# imaginary land
 ottd-scengen --size 512 --seed 42 --preset archipelago --towns 30 --scenario
 ```
 
-| volba | význam |
+| option | meaning |
 |---|---|
-| `--size` | `N` nebo `ŠxV`, mocniny 2 od 64 do 4096 |
+| `--size` | `N` or `WxH`, powers of 2 from 64 to 4096 |
 | `--preset` | `continent`, `archipelago`, `highlands`, `lowland` |
-| `--seed`, `--land`, `--mountains`, `--towns`, `--city-ratio` | ladění smyšlené krajiny |
-| `--town-size` | velikost měst: 0.25 velmi malá, 0.5 malá, 1 střední, 2 velká, 4 velmi velká |
-| `--town-max`, `--town-min` | největší a nejmenší cílový počet obyvatel ve hře (výchozí 3000 a 100) |
-| `--region` | skutečný region ze složky `src/ottd_scengen/regions/` (zatím `olomoucky`) |
-| `--scenario` | vyrobí hotový `.scn` přes OpenTTD na pozadí |
-| `--peak` | výška nejvyššího vrcholu ve výškových úrovních OpenTTD |
-| `--year`, `--climate` | počáteční rok, klima (0 mírné, 1 subarktické, 2 subtropické, 3 toyland) |
-| `--openttd` | cesta k `openttd.exe`, pokud ji program nenajde sám |
-| `--preview` | barevný náhled s městy |
+| `--seed`, `--land`, `--mountains`, `--towns`, `--city-ratio` | tune the imaginary land |
+| `--town-size` | town size: 0.25 very small, 0.5 small, 1 medium, 2 large, 4 very large |
+| `--town-max`, `--town-min` | largest and smallest in-game target population (default 3000 and 100) |
+| `--region` | a real region from `src/ottd_scengen/regions/` (currently `olomoucky`) |
+| `--scenario` | build a finished `.scn` with OpenTTD running in the background |
+| `--peak` | height of the highest peak in OpenTTD height levels |
+| `--year`, `--climate` | start year, climate (0 temperate, 1 sub-arctic, 2 sub-tropical, 3 toyland) |
+| `--openttd` | path to `openttd.exe` if it is not found automatically |
+| `--preview` | coloured preview with towns |
 
-Bez `--scenario` program vyrobí jen heightmapu (`*.png`) a soubor s městy (`*_towns.json`). Ty se načtou ručně:
-1. Dej je do `Dokumenty\OpenTTD\scenario\heightmap\`.
-2. Scenario Editor → **Load heightmap**, **Rotation: Clockwise**, města i průmysl nastav na *None*. V OpenTTD 15.3 a starších import měst při rotaci Counter clockwise shodí hru ([#15486](https://github.com/OpenTTD/OpenTTD/issues/15486)).
-3. **Town generation** → **Load town data** → vyber `*_towns.json`.
+Without `--scenario` the program only produces a heightmap (`*.png`) and a town file (`*_towns.json`). Load them by hand:
+1. Put them into `Documents\OpenTTD\scenario\heightmap\`.
+2. Scenario Editor → **Load heightmap**, **Rotation: Clockwise**, towns and industries set to *None*. In OpenTTD 15.3 and older, importing towns with Counter clockwise rotation crashes the game ([#15486](https://github.com/OpenTTD/OpenTTD/issues/15486)).
+3. **Town generation** → **Load town data** → pick `*_towns.json`.
 4. **Save scenario**.
 
-### Jak funguje `--scenario`
-1. Spustí `openttd.exe -D` s dočasnou konfigurací. Admin port poslouchá jen na `127.0.0.1` a heslo je náhodné.
-2. Hra vygeneruje svět z heightmapy včetně průmyslu.
-3. Game Script `ScenGenTowns` založí každé město na jeho políčku (případně na nejbližším vhodném) a nechá ho dorůst na cílovou populaci.
-4. Program přes admin port uloží hru, ukončí OpenTTD a uložený soubor přesune jako `.scn` do `Dokumenty\OpenTTD\scenario\`.
+### How `--scenario` works
+1. Starts `openttd.exe -D` with a temporary config. The admin port listens on `127.0.0.1` only, with a random password.
+2. The game generates the world from the heightmap, including industries.
+3. The `ScenGenTowns` Game Script founds every town on its tile (or the nearest suitable one) and grows it towards its target population.
+4. Over the admin port the program saves the game, shuts OpenTTD down and moves the save as `.scn` into `Documents\OpenTTD\scenario\`.
 
-Kontrola hotového scénáře: načte ho v OpenTTD bez okna a vypíše skutečné polohy měst a jejich odchylku od zadání.
+To check a finished scenario: it is loaded in headless OpenTTD and the real town positions and their offset from the target are printed.
 ```
 python tools/verify_scenario.py "%USERPROFILE%\Documents\OpenTTD\scenario\olomoucky_1024x1024.scn" out\olomoucky_1024x1024_towns.json
 ```
 
-Poznámka k souřadnicím: OpenTTD v souboru s městy chápe `x` jako polohu shora dolů (řádky heightmapy) a `y` jako polohu zleva doprava (sloupce). Generátor to tak zapisuje. Ověřeno měřením přímo ve hře.
+A note on coordinates: in the town file, OpenTTD reads `x` as the position from top to bottom (heightmap rows) and `y` as the position from left to right (columns). The generator writes them that way; this was verified by measuring inside the game.
 
-Omezení: OpenTTD při generování vždy vytvoří aspoň jedno náhodné město navíc. Program vypíše jeho jméno a ve Scenario Editoru ho můžeš smazat.
+Town rules in OpenTTD 15: at least 20 tiles between towns, 12 tiles from the map edge, names up to 31 characters. Both the generator and the web page follow them.
 
-### Nový region
-Přidej `src/ottd_scengen/regions/<jmeno>.json`, jako vzor poslouží `olomoucky.json`. Souřadnice obcí pak zpřesní:
+Limitations: when generating, OpenTTD always creates at least one extra random town. The program prints its name, and you can delete it in the Scenario Editor.
+
+### Adding a region
+Add `src/ottd_scengen/regions/<name>.json`, using `olomoucky.json` as a template. Then refine the settlement coordinates:
 ```
-python tools/geocode_region.py src/ottd_scengen/regions/<jmeno>.json "<Název kraje>"
+python tools/geocode_region.py src/ottd_scengen/regions/<name>.json "<Region name>"
 ```
 
 ## Data
-- Výšková data: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, různé zdroje včetně SRTM).
-- Obce: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL.
+- Elevation: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen, multiple sources including SRTM).
+- Settlements: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), [Wikidata](https://www.wikidata.org/) (CC0).
 
-## Licence
+## License
 MIT
