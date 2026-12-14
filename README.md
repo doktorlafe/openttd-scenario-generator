@@ -39,7 +39,7 @@ ottd-scengen --size 512 --seed 42 --preset archipelago --towns 30 --scenario
 
 Bez `--scenario` program vyrobí jen heightmapu (`*.png`) a soubor s městy (`*_towns.json`). Ty se načtou ručně:
 1. Dej je do `Dokumenty\OpenTTD\scenario\heightmap\`.
-2. Scenario Editor → **Load heightmap**, města i průmysl nastav na *None*.
+2. Scenario Editor → **Load heightmap**, **Rotation: Clockwise**, města i průmysl nastav na *None*. V OpenTTD 15.3 a starších import měst při rotaci Counter clockwise shodí hru ([#15486](https://github.com/OpenTTD/OpenTTD/issues/15486)).
 3. **Town generation** → **Load town data** → vyber `*_towns.json`.
 4. **Save scenario**.
 

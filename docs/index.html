@@ -52,6 +52,7 @@
       <label for="km">Šířka oblasti (km)</label>
       <input id="km" type="number" min="10" max="1000" value="130">
       <label for="minpop">Nejmenší obec (obyvatel)</label>
+      <div class="hint">OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.</div>
       <input id="minpop" type="number" min="0" value="1500">
       <label for="scale">Měřítko populace ve hře</label>
       <input id="scale" type="number" step="0.01" min="0.01" max="1" value="0.08">
@@ -88,7 +89,7 @@
         <b>Jak to dostat do hry</b>
         <ol>
           <li>Oba soubory dej do <code>Dokumenty\OpenTTD\scenario\heightmap\</code>.</li>
-          <li>OpenTTD → <b>Scenario Editor</b> → <b>Load heightmap</b>. Velikost mapy nastav podle souboru, města a průmysl na <b>None</b>.</li>
+          <li>OpenTTD → <b>Scenario Editor</b> → <b>Load heightmap</b>. Velikost mapy nastav podle souboru, <b>Rotation: Clockwise</b>, města a průmysl na <b>None</b>.<br><small>Pozor: v OpenTTD 15.3 a starších import měst při rotaci Counter clockwise shodí hru (<a href="https://github.com/OpenTTD/OpenTTD/issues/15486">chyba #15486</a>).</small></li>
           <li>V editoru otevři <b>Town generation</b> → <b>Load town data</b> → vyber <code>*_towns.json</code>.</li>
           <li>Ulož přes <b>Save scenario</b>. Hotový <code>.scn</code> včetně průmyslu umí vyrobit i <a href="https://github.com/doktorlafe/openttd-scenario-generator">program pro počítač</a>.</li>
         </ol>
@@ -237,6 +238,14 @@ async function wikidataPlaces(b, minpop) {
   return [...byItem.values()].filter(p => !/^Q\d+$/.test(p.name) &&
     !/metropolitan|agglomeration|urban area|conurbation|aglomerace|district|okres|region/i.test(p.name));
 }
+// OpenTTD 15 rules (town_cmd.cpp): >= 12 tiles from the map edge, >= 20 tiles (Manhattan) from any other town,
+// and a town name of at most 31 characters.
+const ottdPlaceable = (tx, ty, W, H) => Math.min(tx, ty, W - 1 - tx, H - 1 - ty) >= 12;
+const tooClose = (kept, tx, ty, W, H) => kept.some(k => Math.abs(k.x * (W - 1) - tx) + Math.abs(k.y * (H - 1) - ty) < 21);
+function ottdName(n) {
+  n = n.split(",")[0].trim();
+  return [...n].length > 31 ? [...n].slice(0, 31).join("").trim() : n;
+}
 async function realTowns(b, hf, W, H) {
   const minpop = +$("minpop").value, scale = +$("scale").value;
   status("Načítám obce z OpenStreetMap…");
@@ -248,12 +257,15 @@ async function realTowns(b, hf, W, H) {
   const kept = [], names = new Set();
   for (const p of places) {
     const x = (p.lon - b.w) / (b.e - b.w), y = (b.n - p.lat) / (b.n - b.s);
-    if (x <= 0.005 || x >= 0.995 || y <= 0.005 || y >= 0.995) continue;
-    if (hf[Math.round(y * (H - 1)) * W + Math.round(x * (W - 1))] <= 0) continue;
-    if (names.has(p.name)) continue;
+    const tx = x * (W - 1), ty = y * (H - 1);
+    if (!ottdPlaceable(tx, ty, W, H)) continue;
+    if (hf[Math.round(ty) * W + Math.round(tx)] <= 0) continue;
+    const name = ottdName(p.name);
+    if (!name || names.has(name)) continue;
     if (kept.some(k => Math.hypot((k.x - x) * kmX, (k.y - y) * kmY) < 3)) continue;
-    names.add(p.name);
-    kept.push({ name: p.name, population: Math.round(Math.min(6000, Math.max(150, p.pop * scale))), city: p.pop >= 20000,
+    if (tooClose(kept, tx, ty, W, H)) continue;
+    names.add(name);
+    kept.push({ name, population: Math.round(Math.min(6000, Math.max(150, p.pop * scale))), city: p.pop >= 20000,
                 x: +x.toFixed(5), y: +y.toFixed(5) });
     if (kept.length >= 600) break;
   }
@@ -320,7 +332,8 @@ function procTowns(hf, W, H, n, rand) {
   const dmin = Math.max(6, .6 * Math.sqrt(W * H / Math.max(1, n))), pick = [], names = new Set();
   for (const c of cand) {
     if (pick.length >= n) break;
-    if (pick.some(p => (p.i - c.i) ** 2 + (p.j - c.j) ** 2 < dmin * dmin)) continue;
+    if (!ottdPlaceable(c.i, c.j, W, H)) continue;
+    if (pick.some(p => (p.i - c.i) ** 2 + (p.j - c.j) ** 2 < dmin * dmin || Math.abs(p.i - c.i) + Math.abs(p.j - c.j) < 21)) continue;
     pick.push(c);
   }
   return pick.map((c, k) => {

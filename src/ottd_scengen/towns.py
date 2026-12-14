@@ -31,7 +31,7 @@ def make_name(rng, used):
 
 
 def place_towns(hf: np.ndarray, count: int, rng: np.random.Generator,
-                city_ratio: float = 0.15, margin: int = 4) -> list[Town]:
+                city_ratio: float = 0.15, margin: int = 12) -> list[Town]:
     h, w = hf.shape
     if count <= 0:
         return []
@@ -55,7 +55,8 @@ def place_towns(hf: np.ndarray, count: int, rng: np.random.Generator,
             if len(taken) >= count:
                 break
             y, x = divmod(int(idx), w)
-            if all((x - tx) ** 2 + (y - ty) ** 2 >= dist * dist for tx, ty in taken):
+            if all((x - tx) ** 2 + (y - ty) ** 2 >= dist * dist and abs(x - tx) + abs(y - ty) >= 21
+                   for tx, ty in taken):
                 taken.append((x, y))
         if len(taken) >= count:
             break

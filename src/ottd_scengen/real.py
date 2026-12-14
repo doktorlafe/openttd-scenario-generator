@@ -77,7 +77,7 @@ def region_towns(region: dict, scale: float, cap: int, city_pop: int) -> list[To
         x = (t["lon"] - w) / (e - w)
         y = (n - t["lat"]) / (n - s)
         if 0 <= x <= 1 and 0 <= y <= 1:
-            out.append(Town(t["name"], int(min(cap, max(150, t["pop"] * scale))), t["pop"] >= city_pop,
+            out.append(Town(t["name"].split(",")[0].strip()[:31], int(min(cap, max(150, t["pop"] * scale))), t["pop"] >= city_pop,
                             round(x, 5), round(y, 5)))
     return out
 
