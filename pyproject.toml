@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ottd-scengen"
+version = "0.1.0"
+description = "Procedural heightmap + town data generator for vanilla OpenTTD"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pillow>=10"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+ottd-scengen = "ottd_scengen.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ottd_scengen = ["regions/*.json", "gs/*.nut"]

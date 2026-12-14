@@ -1,0 +1,234 @@
+{
+  "title": "Olomoucký kraj",
+  "center": [
+    17.25,
+    49.86
+  ],
+  "km": 136,
+  "floor_m": 180,
+  "peak_m": 1500,
+  "towns": [
+    {
+      "name": "Olomouc",
+      "lat": 49.59406,
+      "lon": 17.25114,
+      "pop": 101000
+    },
+    {
+      "name": "Prostějov",
+      "lat": 49.47215,
+      "lon": 17.1118,
+      "pop": 43000
+    },
+    {
+      "name": "Přerov",
+      "lat": 49.45538,
+      "lon": 17.45086,
+      "pop": 42000
+    },
+    {
+      "name": "Šumperk",
+      "lat": 49.96555,
+      "lon": 16.97057,
+      "pop": 25000
+    },
+    {
+      "name": "Hranice",
+      "lat": 49.54818,
+      "lon": 17.73474,
+      "pop": 18000
+    },
+    {
+      "name": "Šternberk",
+      "lat": 49.73071,
+      "lon": 17.29885,
+      "pop": 13000
+    },
+    {
+      "name": "Zábřeh",
+      "lat": 49.88291,
+      "lon": 16.8725,
+      "pop": 13000
+    },
+    {
+      "name": "Uničov",
+      "lat": 49.77118,
+      "lon": 17.12139,
+      "pop": 11000
+    },
+    {
+      "name": "Jeseník",
+      "lat": 50.22964,
+      "lon": 17.2046,
+      "pop": 10500
+    },
+    {
+      "name": "Litovel",
+      "lat": 49.70133,
+      "lon": 17.07588,
+      "pop": 9700
+    },
+    {
+      "name": "Mohelnice",
+      "lat": 49.77695,
+      "lon": 16.91962,
+      "pop": 9000
+    },
+    {
+      "name": "Lipník nad Bečvou",
+      "lat": 49.52731,
+      "lon": 17.5861,
+      "pop": 8000
+    },
+    {
+      "name": "Kojetín",
+      "lat": 49.3523,
+      "lon": 17.30263,
+      "pop": 6000
+    },
+    {
+      "name": "Hlubočky",
+      "lat": 49.62809,
+      "lon": 17.40242,
+      "pop": 4000
+    },
+    {
+      "name": "Zlaté Hory",
+      "lat": 50.26376,
+      "lon": 17.39536,
+      "pop": 3800
+    },
+    {
+      "name": "Libina",
+      "lat": 49.87679,
+      "lon": 17.08266,
+      "pop": 3500
+    },
+    {
+      "name": "Velká Bystřice",
+      "lat": 49.59476,
+      "lon": 17.36544,
+      "pop": 3400
+    },
+    {
+      "name": "Loštice",
+      "lat": 49.74494,
+      "lon": 16.92814,
+      "pop": 3100
+    },
+    {
+      "name": "Bludov",
+      "lat": 49.94083,
+      "lon": 16.92839,
+      "pop": 3100
+    },
+    {
+      "name": "Moravský Beroun",
+      "lat": 49.7939,
+      "lon": 17.44274,
+      "pop": 3000
+    },
+    {
+      "name": "Hanušovice",
+      "lat": 50.07842,
+      "lon": 16.93472,
+      "pop": 3000
+    },
+    {
+      "name": "Kostelec na Hané",
+      "lat": 49.51398,
+      "lon": 17.05824,
+      "pop": 2900
+    },
+    {
+      "name": "Konice",
+      "lat": 49.59052,
+      "lon": 16.88943,
+      "pop": 2800
+    },
+    {
+      "name": "Javorník",
+      "lat": 50.39234,
+      "lon": 17.00523,
+      "pop": 2800
+    },
+    {
+      "name": "Velké Losiny",
+      "lat": 50.0316,
+      "lon": 17.03983,
+      "pop": 2800
+    },
+    {
+      "name": "Kralice na Hané",
+      "lat": 49.46296,
+      "lon": 17.18048,
+      "pop": 2800
+    },
+    {
+      "name": "Bohuňovice",
+      "lat": 49.66289,
+      "lon": 17.28637,
+      "pop": 2400
+    },
+    {
+      "name": "Horka nad Moravou",
+      "lat": 49.64009,
+      "lon": 17.2107,
+      "pop": 2400
+    },
+    {
+      "name": "Plumlov",
+      "lat": 49.46614,
+      "lon": 17.01486,
+      "pop": 2300
+    },
+    {
+      "name": "Tovačov",
+      "lat": 49.43054,
+      "lon": 17.28806,
+      "pop": 2300
+    },
+    {
+      "name": "Lipová-lázně",
+      "lat": 50.22822,
+      "lon": 17.13815,
+      "pop": 2300
+    },
+    {
+      "name": "Brodek u Přerova",
+      "lat": 49.48419,
+      "lon": 17.33825,
+      "pop": 2200
+    },
+    {
+      "name": "Němčice nad Hanou",
+      "lat": 49.34208,
+      "lon": 17.20567,
+      "pop": 2000
+    },
+    {
+      "name": "Staré Město",
+      "lat": 50.16174,
+      "lon": 16.94734,
+      "pop": 1800
+    },
+    {
+      "name": "Potštát",
+      "lat": 49.6372,
+      "lon": 17.6517,
+      "pop": 1300
+    },
+    {
+      "name": "Vidnava",
+      "lat": 50.37243,
+      "lon": 17.18612,
+      "pop": 1300
+    },
+    {
+      "name": "Žulová",
+      "lat": 50.3093,
+      "lon": 17.09822,
+      "pop": 1200
+    }
+  ]
+}
