@@ -30,7 +30,7 @@ def build_parser():
     p.add_argument("--out", type=Path, default=Path("out"))
     p.add_argument("--name", default="scenario", help="output file prefix")
     p.add_argument("--region", default=None, help="real-world region (e.g. olomoucky) instead of procedural")
-    p.add_argument("--town-scale", type=float, default=0.08, help="region: game pop = real pop * scale")
+    p.add_argument("--town-scale", type=float, default=0.04, help="region: game pop = real pop * scale")
     p.add_argument("--scenario", action="store_true",
                    help="also build a finished .scn by running OpenTTD headless (puts it in Documents/OpenTTD/scenario)")
     p.add_argument("--openttd", default=None, help="path to openttd.exe (autodetected)")
@@ -85,7 +85,7 @@ def run_region(args):
     print(f"downloading/caching elevation tiles for {reg['title']} ...")
     elev = real.elevation_grid(bbox, w, h)
     hf = real.to_height_field(elev, reg["floor_m"], reg["peak_m"])
-    towns = real.region_towns(reg, args.town_scale, cap=6000, city_pop=20000)
+    towns = real.region_towns(reg, args.town_scale, cap=3000, city_pop=20000)
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.region}_{w}x{h}"
     export.write_heightmap(hf, args.out / f"{stem}.png")

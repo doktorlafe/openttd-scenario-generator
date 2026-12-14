@@ -55,7 +55,8 @@
       <div class="hint">OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.</div>
       <input id="minpop" type="number" min="0" value="1500">
       <label for="scale">Měřítko populace ve hře</label>
-      <input id="scale" type="number" step="0.01" min="0.01" max="1" value="0.08">
+      <input id="scale" type="number" step="0.01" min="0.01" max="1" value="0.04">
+      <div class="hint">Menší číslo = menší města. Olomouc (100 tis.) při 0.04 cílí na ~3000 obyvatel.</div>
     </div>
 
     <div id="procForm" style="display:none">
@@ -265,7 +266,7 @@ async function realTowns(b, hf, W, H) {
     if (kept.some(k => Math.hypot((k.x - x) * kmX, (k.y - y) * kmY) < 3)) continue;
     if (tooClose(kept, tx, ty, W, H)) continue;
     names.add(name);
-    kept.push({ name, population: Math.round(Math.min(6000, Math.max(150, p.pop * scale))), city: p.pop >= 20000,
+    kept.push({ name, population: Math.round(Math.min(3000, Math.max(100, p.pop * scale))), city: p.pop >= 20000,
                 x: +x.toFixed(5), y: +y.toFixed(5) });
     if (kept.length >= 600) break;
   }
