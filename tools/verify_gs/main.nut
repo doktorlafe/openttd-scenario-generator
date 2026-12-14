@@ -24,11 +24,26 @@ function ScenGenTowns::Start() {
     local tile = GSMap.GetTileIndex(((i + 0.5) * GSMap.GetMapSizeX() / G).tointeger(), ((j + 0.5) * GSMap.GetMapSizeY() / G).tointeger());
     grid += GSTile.GetMaxHeight(tile) + ",";
   }
+  // ASCII road map (17x17) around the most populous town, to check the road layout.
+  local best = -1, bp = -1;
+  foreach (id, _ in list) if (GSTown.GetPopulation(id) > bp) { bp = GSTown.GetPopulation(id); best = id; }
+  local roads = "";
+  if (best >= 0) {
+    local c = GSTown.GetLocation(best), cx = GSMap.GetTileX(c), cy = GSMap.GetTileY(c);
+    for (local y = cy - 8; y <= cy + 8; y++) {
+      for (local x = cx - 8; x <= cx + 8; x++) {
+        local t = GSMap.GetTileIndex(x, y);
+        roads += GSRoad.IsRoadTile(t) ? "#" : (GSTile.IsWaterTile(t) ? "~" : (GSTile.IsBuildable(t) ? "." : "h"));
+      }
+      roads += "/";
+    }
+  }
   // The admin client may connect after we start: resend everything periodically.
   while (true) {
     GSAdmin.Send({start = 1});
     foreach (c in chunks) GSAdmin.Send({towns = c});
     GSAdmin.Send({verify_done = 1, mapx = GSMap.GetMapSizeX(), mapy = GSMap.GetMapSizeY(), ntowns = list.Count(), probes = probes, grid = grid});
+    GSAdmin.Send({roads = roads});
     this.Sleep(60);
   }
 }

@@ -14,7 +14,9 @@ function ScenGenTowns::TryFound(tx, ty, size, city, name) {
         if (x < 1 || y < 1 || x > maxx || y > maxy) continue;
         local tile = GSMap.GetTileIndex(x, y);
         if (!GSTile.IsBuildable(tile) || GSTile.GetSlope(tile) != GSTile.SLOPE_FLAT) continue;
-        if (GSTown.FoundTown(tile, size, city, GSTown.ROAD_LAYOUT_ORIGINAL, name)) {
+        local layout = GSGameSettings.GetValue("economy.town_layout");   // 0 orig, 1 better, 2 2x2, 3 3x3, 4 random
+        if (layout < 0 || layout > 3) layout = GSBase.RandRange(4);
+        if (GSTown.FoundTown(tile, size, city, layout, name)) {
           return GSTile.GetClosestTown(tile);
         }
       }

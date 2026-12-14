@@ -34,9 +34,9 @@ try:
     for cmd in sys.argv[3:]:
         if not cmd.startswith("--") and not cmd.endswith(".txt"):
             print(f"rcon {cmd}:", a.rcon(cmd)[:40])
-    towns, done, console = [], None, []
+    towns, done, console, roads = [], None, [], None
     try:
-        while done is None:
+        while done is None or roads is None:
             t, data = a.recv()
             if t == 121:  # ServerConsole: string origin, string text
                 parts = data.split(b"\0"); console.append(parts[1].decode("utf-8", "replace"))
@@ -46,6 +46,8 @@ try:
                     towns = []
                 if "towns" in m:
                     towns += [x.split("|") for x in m["towns"].split(";") if x]
+                if "roads" in m:
+                    roads = m["roads"]
                 if m.get("verify_done"):
                     done = m
     except (TimeoutError, OSError) as e:
@@ -58,6 +60,9 @@ try:
         exp = {t["name"]: t for t in json.loads(towns_json.read_text(encoding="utf-8"))}
         print(f"map {done['mapx']}x{done['mapy']}, towns in game {done['ntowns']}")
         print(f"probe heights: {done.get('probes')}")
+        if roads:
+            print("road map around the largest town (# road, h house, ~ water):")
+            print("\n".join(roads.strip("/").split("/")))
         if done.get("grid") and "--grid-out" in sys.argv:
             Path(sys.argv[sys.argv.index("--grid-out") + 1]).write_text(done["grid"])
         worst = 0

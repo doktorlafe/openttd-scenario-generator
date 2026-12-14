@@ -127,7 +127,7 @@ def build_scenario(heightmap: Path, towns: list[Town], out_scn: Path, *, size_xy
     install_gamescript(towns, work / "game")   # with -c, OpenTTD uses the config's folder as personal dir
     w, h = size_xy
     ind = f"industry_density = {industries}\n" if industries is not None else ""
-    lay = f"[economy]\ntown_layout = {town_layout}\n" if town_layout is not None else ""
+    lay = f"[economy]\ntown_layout = {town_layout if town_layout is not None else 0}\n"
     (work / "openttd.cfg").write_text(f"""[misc]
 {lay}
 [game_creation]
