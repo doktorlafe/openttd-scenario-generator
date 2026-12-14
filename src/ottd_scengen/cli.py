@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 import numpy as np
-from . import terrain, towns as towns_mod, export, real, openttd_run
+from . import lagoon, terrain, towns as towns_mod, export, real, openttd_run
 
 VALID = {64, 128, 256, 512, 1024, 2048, 4096}
 
@@ -22,7 +22,7 @@ def build_parser():
                                 description="Generate heightmap PNG + town JSON for vanilla OpenTTD (14+).")
     p.add_argument("--size", type=parse_size, default=(512, 512), help="WxH or N, powers of 2, 64..4096")
     p.add_argument("--seed", type=int, default=None)
-    p.add_argument("--preset", choices=sorted(terrain.PRESETS), default="continent")
+    p.add_argument("--preset", choices=sorted(terrain.PRESETS) + ["lagoon"], default="continent")
     p.add_argument("--land", type=float, default=None, help="land fraction 0..1 (overrides preset)")
     p.add_argument("--mountains", type=float, default=None, help="mountain weight 0..1 (overrides preset)")
     p.add_argument("--towns", type=int, default=None, help="number of towns (default ~ area/6000)")
@@ -41,21 +41,37 @@ def build_parser():
     p.add_argument("--peak", type=int, default=None, help="heightmap 'highest peak' in OpenTTD height levels")
     p.add_argument("--year", type=int, default=1950, help="scenario start year")
     p.add_argument("--climate", type=int, default=0, help="0 temperate, 1 sub-arctic, 2 sub-tropical, 3 toyland")
+    p.add_argument("--island-size", type=float, default=1.0, help="lagoon: island radius multiplier")
+    p.add_argument("--no-canals", action="store_true", help="lagoon: do not cut canals through islands")
+    p.add_argument("--causeways", type=float, default=0.4, help="lagoon: chance 0..1 of a land bridge per island")
+    p.add_argument("--no-mainland", action="store_true", help="lagoon: no hilly mainland strip")
     p.add_argument("--preview", action="store_true", help="also write a coloured preview PNG")
     return p
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except AttributeError:
+            pass
     args = build_parser().parse_args(argv)
     seed = args.seed if args.seed is not None else int(np.random.SeedSequence().entropy % 2**31)
     if args.region:
         return run_region(args)
     rng = np.random.default_rng(seed)
     w, h = args.size
-    hf = terrain.generate(w, h, terrain.PRESETS[args.preset], rng, args.land, args.mountains)
-    n = args.towns if args.towns is not None else max(4, w * h // 6000)
-    towns = towns_mod.place_towns(hf, n, rng, city_ratio=args.city_ratio, size=args.town_size,
-                                  pop_min=args.town_min, pop_max=args.town_max)
+    if args.preset == "lagoon":
+        args.peak = args.peak or 12
+        hf, towns = lagoon.generate(w, h, rng, peak=args.peak, towns=args.towns, island_size=args.island_size,
+                                    canals=not args.no_canals, causeways=args.causeways,
+                                    mainland=not args.no_mainland, town_size=args.town_size,
+                                    pop_min=args.town_min, pop_max=args.town_max)
+    else:
+        hf = terrain.generate(w, h, terrain.PRESETS[args.preset], rng, args.land, args.mountains)
+        n = args.towns if args.towns is not None else max(4, w * h // 6000)
+        towns = towns_mod.place_towns(hf, n, rng, city_ratio=args.city_ratio, size=args.town_size,
+                                      pop_min=args.town_min, pop_max=args.town_max)
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.name}_{args.preset}_{w}x{h}_s{seed}"

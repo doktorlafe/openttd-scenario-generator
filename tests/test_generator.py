@@ -50,3 +50,14 @@ def test_town_size_options():
     big = towns.place_towns(hf, 8, np.random.default_rng(9), size=4, pop_min=50, pop_max=400)
     assert all(50 <= t.population <= 400 for t in small + big)
     assert sum(t.population for t in small) < sum(t.population for t in big)
+
+
+def test_lagoon_towns_on_flat_islands():
+    from ottd_scengen import lagoon
+    hf, towns = lagoon.generate(256, 256, np.random.default_rng(3), peak=12)
+    assert len(towns) >= 4
+    lvl = lagoon.ISLAND_LEVEL / 12
+    for t in towns:
+        c, r = round(t.x * 255), round(t.y * 255)
+        assert abs(hf[r, c] - lvl) < 1e-6
+        assert 12 <= c <= 243 and 12 <= r <= 243

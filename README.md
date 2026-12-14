@@ -76,3 +76,15 @@ python tools/geocode_region.py src/ottd_scengen/regions/<name>.json "<Region nam
 
 ## License
 MIT
+
+### Lagoon maps ("Venice")
+
+`--preset lagoon` puts every town on its own small flat island: towns can't sprawl, canals split
+bigger islands into blocks joined by bridges, a few one-tile causeways link neighbours, and the
+raw materials sit on a hilly mainland strip in the west.
+
+```
+ottd-scengen --preset lagoon --size 512 --scenario
+```
+
+Options: `--island-size 1.5` (bigger islands), `--no-canals`, `--causeways 0..1`, `--no-mainland`.

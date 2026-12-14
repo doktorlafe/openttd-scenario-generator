@@ -74,3 +74,15 @@ python tools/geocode_region.py src/ottd_scengen/regions/<jmeno>.json "<Název kr
 
 ## Licence
 MIT
+
+### Lagunové mapy („Benátky“)
+
+`--preset lagoon` dá každé město na vlastní malý plochý ostrov. Města nemají kam růst, větší
+ostrovy rozdělují kanály (bloky spojují mosty), některé sousedy spojuje hráz široká jedno pole
+a suroviny jsou na kopcovité pevnině na západě.
+
+```
+ottd-scengen --preset lagoon --size 512 --scenario
+```
+
+Volby: `--island-size 1.5` (větší ostrovy), `--no-canals`, `--causeways 0..1`, `--no-mainland`.
