@@ -49,6 +49,13 @@ Bez `--scenario` program vyrobí jen heightmapu (`*.png`) a soubor s městy (`*_
 3. Game Script `ScenGenTowns` založí každé město na jeho políčku (případně na nejbližším vhodném) a nechá ho dorůst na cílovou populaci.
 4. Program přes admin port uloží hru, ukončí OpenTTD a uložený soubor přesune jako `.scn` do `Dokumenty\OpenTTD\scenario\`.
 
+Kontrola hotového scénáře: načte ho v OpenTTD bez okna a vypíše skutečné polohy měst a jejich odchylku od zadání.
+```
+python tools/verify_scenario.py "%USERPROFILE%\Documents\OpenTTD\scenario\olomoucky_1024x1024.scn" out\olomoucky_1024x1024_towns.json
+```
+
+Poznámka k souřadnicím: OpenTTD v souboru s městy chápe `x` jako polohu shora dolů (řádky heightmapy) a `y` jako polohu zleva doprava (sloupce). Generátor to tak zapisuje. Ověřeno měřením přímo ve hře.
+
 Omezení: OpenTTD při generování vždy vytvoří aspoň jedno náhodné město navíc. Program vypíše jeho jméno a ve Scenario Editoru ho můžeš smazat.
 
 ### Nový region

@@ -5,7 +5,7 @@ from ottd_scengen.towns import Town
 def test_towns_nut_escapes_and_formats():
     nut = _towns_nut([Town('Lipník "nad" Bečvou', 640, False, 0.25, 0.5)])
     assert nut.startswith("TOWNS <- [")
-    assert '"Lipník \\"nad\\" Bečvou", 640, false, 0.250000, 0.500000' in nut
+    assert '"Lipník \\"nad\\" Bečvou", 640, false, 0.500000, 0.250000' in nut
 
 
 def test_admin_packet_framing():

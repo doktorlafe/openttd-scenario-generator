@@ -23,30 +23,38 @@ function ScenGenTowns::TryFound(tx, ty, size, city, name) {
   return -1;
 }
 
+function ScenGenTowns::Grow(id, pop) {
+  // Population only counts finished houses, so add a cautious batch per round (~1/3 of the gap).
+  local deficit = pop - GSTown.GetPopulation(id);
+  if (deficit <= 0) return;
+  local houses = deficit / 40;
+  if (houses < 1) houses = 1;
+  if (houses > 120) houses = 120;
+  GSTown.ExpandTown(id, houses);
+}
+
 function ScenGenTowns::Start() {
   this.Sleep(1);
   local mx = GSMap.GetMapSizeX() - 1, my = GSMap.GetMapSizeY() - 1;
   local before = GSTownList();
-  local ok = 0, failed = [];
+  local ok = 0, failed = [], placed = [];
   local idx = 0;
   foreach (t in TOWNS) {
     idx++;
     GSAdmin.Send({progress = idx, total = TOWNS.len(), name = t[0]});
     local name = t[0], pop = t[1], city = t[2];
-    // same mapping OpenTTD's own town-data importer uses for HM_CLOCKWISE
-    local tx = (t[3] * mx).tointeger(), ty = (t[4] * my).tointeger();
+    // same mapping OpenTTD's own town-data importer uses for the default HM_COUNTER_CLOCKWISE rotation
+    local tx = ((1.0 - t[4]) * mx).tointeger(), ty = (t[3] * my).tointeger();
     local size = pop >= 2500 ? GSTown.TOWN_SIZE_LARGE : (pop >= 800 ? GSTown.TOWN_SIZE_MEDIUM : GSTown.TOWN_SIZE_SMALL);
     local id = this.TryFound(tx, ty, size, city, name);
     if (id < 0) { failed.append(name); continue; }
     ok++;
-    for (local i = 0; i < 40; i++) {
-      local deficit = pop - GSTown.GetPopulation(id);
-      if (deficit <= 0) break;
-      local houses = deficit / 20;
-      if (houses < 2) houses = 2;
-      if (houses > 60) houses = 60;
-      if (!GSTown.ExpandTown(id, houses)) break;
-    }
+    placed.append([id, pop]);
+  }
+  // Houses only count once built: let construction finish, then top towns up to their target.
+  for (local round = 0; round < 6; round++) {
+    if (round > 0) this.Sleep(74 * 25);
+    foreach (p in placed) this.Grow(p[0], p[1]);
   }
   GSLog.Info("ScenGenTowns: founded " + ok + ", failed " + failed.len());
   local extra = [];

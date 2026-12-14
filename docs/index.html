@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenTTD Scenario Generator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 16L6 5l3 5 2-3 5 9z' fill='%232f6f3e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root { --bg:#f6f5f1; --fg:#1d1d1b; --mut:#6b6a64; --acc:#2f6f3e; --line:#d9d6cc; }
@@ -359,7 +360,9 @@ function render(hf, W, H, towns, stem) {
   }
   $("out").style.display = "block";
   g.toBlob(png => {
-    const json = new Blob([JSON.stringify(towns, null, 2)], { type: "application/json" });
+    // OpenTTD's town JSON uses x = row (north-south) and y = column, swapped vs. the image (verified in-game)
+    const ottd = towns.map(t => ({ name: t.name, population: t.population, city: t.city, x: t.y, y: t.x }));
+    const json = new Blob([JSON.stringify(ottd, null, 2)], { type: "application/json" });
     $("dl").innerHTML = "";
     for (const [blob, name, label] of [[png, stem + ".png", "Heightmapa (PNG)"], [json, stem + "_towns.json", `Města (${towns.length})`]]) {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.textContent = "⬇ " + label; $("dl").append(a);

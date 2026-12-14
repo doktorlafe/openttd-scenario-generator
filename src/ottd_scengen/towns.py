@@ -98,4 +98,6 @@ def _coast_bonus(land: np.ndarray, radius: int = 6) -> np.ndarray:
 
 
 def towns_to_json_obj(towns: list[Town]):
-    return [asdict(t) for t in towns]
+    """OpenTTD's town-data JSON: verified in-game, its "x" runs down the heightmap's rows and
+    its "y" along the columns, i.e. swapped relative to image x/y used internally here."""
+    return [{"name": t.name, "population": t.population, "city": t.city, "x": t.y, "y": t.x} for t in towns]

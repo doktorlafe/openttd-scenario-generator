@@ -102,7 +102,7 @@ class Admin:
 def _towns_nut(towns: list[Town]) -> str:
     rows = ",\n".join(
         f'  [{json.dumps(t.name, ensure_ascii=False)}, {int(t.population)}, {"true" if t.city else "false"}, '
-        f"{t.x:.6f}, {t.y:.6f}]" for t in towns)
+        f"{t.y:.6f}, {t.x:.6f}]" for t in towns)  # OpenTTD JSON order: x = row, y = column
     return f"TOWNS <- [\n{rows}\n];\n"
 
 
@@ -131,7 +131,7 @@ def build_scenario(heightmap: Path, towns: list[Town], out_scn: Path, *, size_xy
 [game_creation]
 map_x = {w.bit_length() - 1}
 map_y = {h.bit_length() - 1}
-heightmap_rotation = 1
+heightmap_rotation = 0
 heightmap_height = {peak}
 landscape = {climate}
 starting_year = {year}
