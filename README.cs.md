@@ -87,3 +87,14 @@ ottd-scengen --preset lagoon --size 512 --scenario --town-layout 2x2
 ```
 
 Volby: `--island-size 1.5` (větší ostrovy), `--canals` (suché průplavy: OpenTTD je nezaplaví), `--causeways 0..1`, `--no-mainland`.
+
+## TODO – nápady na nevšední mapy
+
+- [ ] **Fjordy**: dlouhé úzké zálivy, města na úzkých rovných terasách u vody, za nimi strmé skály; železnice potřebuje vysoké mosty nebo tunely.
+- [ ] **Kaňon**: jedna velká řeka v hlubokém údolí, města na plošinách na obou stranách; hra se točí kolem mostů přes kaňon.
+- [ ] **Horské kapsy**: města v malých rovných kotlinách mezi horami, propojených jen průsmyky.
+- [ ] **Atol**: úzký prstenec pevniny kolem laguny; železnice po prstenci, lodě přes lagunu.
+- [ ] **Terasy**: svah rozdělený na schody, každé město v jiné výšce, takže záleží na stoupání.
+- [ ] **Dvě pevniny**: suroviny na jedné, města na druhé, mezi nimi úzký průliv (jeden obří most, nebo lodě).
+- [ ] **Města u řeky**: dlouhá řeka přes mapu s městy na březích; řeka musí být spojená s mořem, aby ji OpenTTD zaplavilo.
+- [ ] Laguna: opravdové vodní kanály uvnitř ostrovů (průplavy z heightmapy zůstávají suché; kanály by musel stavět Game Script).

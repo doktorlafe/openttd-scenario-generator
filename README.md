@@ -94,3 +94,14 @@ ottd-scengen --preset lagoon --size 512 --scenario --town-layout 2x2
 ```
 
 Options: `--island-size 1.5` (bigger islands), `--canals` (dry channels: OpenTTD does not flood them), `--causeways 0..1`, `--no-mainland`.
+
+## TODO – ideas for unusual maps
+
+- [ ] **Fjords**: long narrow inlets, towns on narrow flat ledges by the water, steep cliffs behind them; railways need high bridges or tunnels.
+- [ ] **Canyon**: one big river in a deep valley, towns on plateaus on both sides; the game is about bridging the canyon.
+- [ ] **Mountain pockets**: towns in small flat basins surrounded by mountains, linked only by passes.
+- [ ] **Atoll**: a narrow ring of land around a lagoon; rail along the ring, ships across the lagoon.
+- [ ] **Terraces**: a hillside cut into steps, every town at a different height, so gradients matter.
+- [ ] **Two continents**: raw materials on one, towns on the other, a narrow strait between them (one giant bridge or ships).
+- [ ] **River towns**: a long river across the map with towns along its banks; the river must connect to the sea so OpenTTD floods it.
+- [ ] Lagoon: real water canals inside islands (heightmap channels stay dry; would need the Game Script to build canals).
