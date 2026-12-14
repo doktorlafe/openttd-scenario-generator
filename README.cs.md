@@ -77,12 +77,13 @@ MIT
 
 ### Lagunové mapy („Benátky“)
 
-`--preset lagoon` dá každé město na vlastní malý plochý ostrov. Města nemají kam růst, větší
-ostrovy rozdělují kanály (bloky spojují mosty), některé sousedy spojuje hráz široká jedno pole
-a suroviny jsou na kopcovité pevnině na západě.
+`--preset lagoon` dá každé město na vlastní malý plochý ostrov (výška 1), takže města nemají kam
+růst. Některé sousedy spojuje hráz široká jedno pole a suroviny jsou na kopcovité pevnině na
+západě. Najdeš ji i na webu. Hodí se k ní `--town-layout 2x2`. Při ručním načtení heightmapy
+nastav „Height of highest peak“ na 12.
 
 ```
-ottd-scengen --preset lagoon --size 512 --scenario
+ottd-scengen --preset lagoon --size 512 --scenario --town-layout 2x2
 ```
 
-Volby: `--island-size 1.5` (větší ostrovy), `--no-canals`, `--causeways 0..1`, `--no-mainland`.
+Volby: `--island-size 1.5` (větší ostrovy), `--canals` (suché průplavy: OpenTTD je nezaplaví), `--causeways 0..1`, `--no-mainland`.

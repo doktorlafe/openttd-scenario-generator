@@ -84,12 +84,13 @@ MIT
 
 ### Lagoon maps ("Venice")
 
-`--preset lagoon` puts every town on its own small flat island: towns can't sprawl, canals split
-bigger islands into blocks joined by bridges, a few one-tile causeways link neighbours, and the
-raw materials sit on a hilly mainland strip in the west.
+`--preset lagoon` puts every town on its own small flat island (height 1), so towns can't sprawl.
+A few one-tile causeways link neighbours, and the raw materials sit on a hilly mainland strip in
+the west. Also available on the web page. Pair it with `--town-layout 2x2`. When loading the
+heightmap by hand, set "Height of highest peak" to 12.
 
 ```
-ottd-scengen --preset lagoon --size 512 --scenario
+ottd-scengen --preset lagoon --size 512 --scenario --town-layout 2x2
 ```
 
-Options: `--island-size 1.5` (bigger islands), `--no-canals`, `--causeways 0..1`, `--no-mainland`.
+Options: `--island-size 1.5` (bigger islands), `--canals` (dry channels: OpenTTD does not flood them), `--causeways 0..1`, `--no-mainland`.

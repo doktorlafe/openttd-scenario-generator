@@ -61,8 +61,8 @@ try:
         print(f"map {done['mapx']}x{done['mapy']}, towns in game {done['ntowns']}")
         print(f"probe heights: {done.get('probes')}")
         if roads:
-            print("road map around the largest town (# road, h house, ~ water):")
-            print("\n".join(roads.strip("/").split("/")))
+            print("road map around the largest town (# road, = sloped road, h house, s slope, ~ water; digit = height):")
+            print("\n".join(roads.strip("|").split("|")))
         if done.get("grid") and "--grid-out" in sys.argv:
             Path(sys.argv[sys.argv.index("--grid-out") + 1]).write_text(done["grid"])
         worst = 0

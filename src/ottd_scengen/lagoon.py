@@ -8,11 +8,11 @@ import numpy as np
 from .noise import Noise
 from .towns import Town, make_name
 
-ISLAND_LEVEL = 1.3   # in OpenTTD height levels; quantises to a flat level 1
+ISLAND_LEVEL = 0.6   # in OpenTTD height levels; OpenTTD rounds this up to a flat level 1
 
 
 def generate(width: int, height: int, rng: np.random.Generator, peak: int = 12,
-             towns: int | None = None, island_size: float = 1.0, canals: bool = True,
+             towns: int | None = None, island_size: float = 1.0, canals: bool = False,
              causeways: float = 0.4, mainland: bool = True, town_size: float = 1.0,
              pop_min: int = 100, pop_max: int = 3000):
     """Return (height_field [0..1], towns)."""

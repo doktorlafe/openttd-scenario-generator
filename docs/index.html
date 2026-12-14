@@ -68,6 +68,7 @@
         <option value="archipelago" data-i18n="pArchipelago"></option>
         <option value="highlands" data-i18n="pHighlands"></option>
         <option value="lowland" data-i18n="pLowland"></option>
+        <option value="lagoon" data-i18n="pLagoon"></option>
       </select>
       <label for="seed">Seed</label>
       <input id="seed" type="number" value="42">
@@ -115,7 +116,7 @@ const I18N = {
     tabReal: "Real place", tabProc: "Imaginary land", search: "Search for a place", searchPh: "e.g. Olomouc, Alps, Tasmania", find: "Find",
     clickHint: "Or click the map. The square shows the area that will be generated.", areaKm: "Area width (km)",
     minpop: "Smallest settlement (inhabitants)", minpopHint: "OpenTTD needs at least 20 tiles between towns, so in densely populated areas only the larger places are used.",
-    preset: "Landscape type", pContinent: "Continent", pArchipelago: "Archipelago", pHighlands: "Highlands", pLowland: "Lowland", ntowns: "Number of towns",
+    preset: "Landscape type", pContinent: "Continent", pArchipelago: "Archipelago", pHighlands: "Highlands", pLowland: "Lowland", pLagoon: "Lagoon (towns on small islands)", ntowns: "Number of towns",
     townsize: "Town size in game", sz1: "Very small", sz2: "Small", sz3: "Medium", sz4: "Large", sz5: "Very large",
     maxpop: "Largest town", mingame: "Smallest town",
     sizeHint: "Target in-game population. Medium: a city of 100k ≈ 3000. OpenTTD founds every town at least as 'small' and grows it 10 houses at a time, so tiny villages overshoot a bit.",
@@ -128,7 +129,7 @@ const I18N = {
     searching: "Searching…", notFound: "Place not found.", elev: (a, b) => `Elevation data ${a}/${b}`,
     loadingTowns: "Loading settlements from OpenStreetMap…", wikidata: "OpenStreetMap is not responding, loading settlements from Wikidata…",
     processing: "Processing terrain…", generating: "Generating…",
-    doneReal: (n, m) => `Done: ${n} settlements, ${m} m per tile.`, doneProc: n => `Done: ${n} towns.`, error: "Error: ",
+    doneReal: (n, m) => `Done: ${n} settlements, ${m} m per tile.`, doneProc: n => `Done: ${n} towns.`, lagoonNote: " Lagoon: set Height of highest peak to 12 when loading the heightmap, and pick the 2×2 road layout before loading towns if you like.", error: "Error: ",
     dlPng: "Heightmap (PNG)", dlTowns: n => `Towns (${n})`, townsFail: "could not load settlements",
   },
   cs: {
@@ -136,7 +137,7 @@ const I18N = {
     tabReal: "Skutečné místo", tabProc: "Smyšlená krajina", search: "Hledat místo", searchPh: "např. Olomouc, Alpy, Tasmánie", find: "Najít",
     clickHint: "Nebo klikni do mapy. Čtverec ukazuje oblast, která se vygeneruje.", areaKm: "Šířka oblasti (km)",
     minpop: "Nejmenší obec (obyvatel)", minpopHint: "OpenTTD vyžaduje mezi městy aspoň 20 políček. V hustě osídlených oblastech se proto použijí jen ty větší obce.",
-    preset: "Typ krajiny", pContinent: "Kontinent", pArchipelago: "Souostroví", pHighlands: "Vysočina", pLowland: "Nížina", ntowns: "Počet měst",
+    preset: "Typ krajiny", pContinent: "Kontinent", pArchipelago: "Souostroví", pHighlands: "Vysočina", pLowland: "Nížina", pLagoon: "Laguna (města na ostrůvcích)", ntowns: "Počet měst",
     townsize: "Velikost měst ve hře", sz1: "Velmi malá", sz2: "Malá", sz3: "Střední", sz4: "Velká", sz5: "Velmi velká",
     maxpop: "Největší město", mingame: "Nejmenší obec",
     sizeHint: "Cílový počet obyvatel ve hře. Střední: Olomouc (100 tis.) ≈ 3000. OpenTTD každé město zakládá aspoň jako „malé“ a přistavuje po 10 domech, takže malé obce cíl mírně přestřelí.",
@@ -149,7 +150,7 @@ const I18N = {
     searching: "Hledám…", notFound: "Místo nenalezeno.", elev: (a, b) => `Výšková data ${a}/${b}`,
     loadingTowns: "Načítám obce z OpenStreetMap…", wikidata: "OpenStreetMap neodpovídá, načítám obce z Wikidat…",
     processing: "Zpracovávám terén…", generating: "Generuji…",
-    doneReal: (n, m) => `Hotovo: ${n} obcí, ${m} m na políčko.`, doneProc: n => `Hotovo: ${n} měst.`, error: "Chyba: ",
+    doneReal: (n, m) => `Hotovo: ${n} obcí, ${m} m na políčko.`, doneProc: n => `Hotovo: ${n} měst.`, lagoonNote: " Laguna: při načtení heightmapy nastav nejvyšší vrchol (Height of highest peak) na 12 a před načtením měst si případně zvol rozložení silnic 2×2.", error: "Chyba: ",
     dlPng: "Heightmapa (PNG)", dlTowns: n => `Města (${n})`, townsFail: "nepodařilo se načíst obce",
   },
 };
@@ -385,6 +386,49 @@ function procedural(W, H, preset, seed) {
   border(h, W, H);
   return { hf: h, rand };
 }
+// Lagoon: every town on its own small flat island, hilly mainland strip in the west (port of lagoon.py)
+function lagoon(W, H, seed, nTowns) {
+  const rand = rng(seed), N = makeNoise(rand), side = Math.max(W, H), h = new Float32Array(W * H);
+  const lvl = 0.6 / 12, depth = .13 * W;   // 0.6 level with "highest peak" 12 => flat level 1
+  for (let j = 0; j < H; j++) {
+    const coast = depth + N.fbm(j / side * 6, 3.3, 4) * .06 * W;
+    for (let i = 0; i < W && i < coast; i++) {
+      const hills = Math.min(1, Math.max(0, N.fbm(i / side * 8 + 11, j / side * 8 + 5, 6) * .5 + .5));
+      h[j * W + i] = lvl + (1 - lvl) * hills ** 1.5 * Math.min(1, (coast - i) / depth);
+    }
+  }
+  const rMax = 12, margin = 15, x0 = Math.floor(depth + .08 * W) + rMax, seeds = [];
+  for (let k = 0; k < nTowns * 80 && seeds.length < nTowns; k++) {
+    const x = Math.max(margin, x0) + Math.floor(rand() * (W - margin - Math.max(margin, x0)));
+    const y = margin + Math.floor(rand() * (H - 2 * margin)), r = 6 + Math.floor(rand() * (rMax - 5));
+    if (seeds.every(s => Math.abs(x - s.x) + Math.abs(y - s.y) >= Math.max(21, r + s.r + 6) && Math.hypot(x - s.x, y - s.y) >= r + s.r + 4))
+      seeds.push({ x, y, r });
+  }
+  for (const s of seeds) {
+    const sq = .75 + rand() * .55;
+    for (let j = s.y - s.r - 4; j <= s.y + s.r + 4; j++) for (let i = s.x - s.r - 4; i <= s.x + s.r + 4; i++) {
+      if (i < 1 || j < 1 || i >= W - 1 || j >= H - 1) continue;
+      const d = Math.hypot(i - s.x, (j - s.y) * sq) / s.r + N.fbm(i / side * 40 + 7, j / side * 40 + 9, 3) * .35;
+      if (d < 1) h[j * W + i] = Math.max(h[j * W + i], lvl);
+    }
+  }
+  for (const s of seeds) {   // some one-tile causeways to the nearest neighbour
+    if (rand() >= .4 || seeds.length < 2) continue;
+    const t = seeds.filter(o => o !== s).sort((a, b) => (Math.abs(a.x - s.x) + Math.abs(a.y - s.y)) - (Math.abs(b.x - s.x) + Math.abs(b.y - s.y)))[0];
+    for (let i = Math.min(s.x, t.x); i <= Math.max(s.x, t.x); i++) if (!h[s.y * W + i]) h[s.y * W + i] = lvl;
+    for (let j = Math.min(s.y, t.y); j <= Math.max(s.y, t.y); j++) if (!h[j * W + t.x]) h[j * W + t.x] = lvl;
+  }
+  border(h, W, H);
+  const names = new Set(), order = seeds.sort((a, b) => b.r - a.r), nc = Math.max(1, Math.floor(order.length / 6));
+  const towns = order.map((s, k) => {
+    let area = 0;
+    for (let j = s.y - s.r - 2; j <= s.y + s.r + 2; j++) for (let i = s.x - s.r - 2; i <= s.x + s.r + 2; i++) if (h[j * W + i] > 0) area++;
+    let nm; do nm = SYL1[Math.floor(rand() * SYL1.length)] + SYL2[Math.floor(rand() * SYL2.length)]; while (names.has(nm) && names.size < 200);
+    names.add(nm);
+    return { name: nm, population: gamePop(area * 8), city: k < nc, x: +(s.x / (W - 1)).toFixed(5), y: +(s.y / (H - 1)).toFixed(5) };
+  });
+  return { hf: h, towns };
+}
 const SYL1 = ["Bystr","Hor","Dol","Kamen","Lip","Br","Most","Pod","Star","Nov","Vys","Bel","Cern","Hrad","Rokyt","Lhot","Ostr","Slav","Trh","Les","Jav"];
 const SYL2 = ["ice","ov","any","ín","ec","ná","nice","kov","ovice","ovec","ěšov"];
 function procTowns(hf, W, H, n, rand) {
@@ -474,10 +518,12 @@ $("gen").onclick = async () => {
     } else {
       status(T("generating"));
       await new Promise(r => setTimeout(r, 20));
-      const seed = +$("seed").value, { hf, rand } = procedural(W, H, $("preset").value, seed);
-      const towns = procTowns(hf, W, H, +$("ntowns").value, rand);
-      render(hf, W, H, towns, `${$("preset").value}_${W}_s${seed}`);
-      status(T("doneProc", towns.length));
+      const seed = +$("seed").value, preset = $("preset").value;
+      let hf, towns;
+      if (preset === "lagoon") ({ hf, towns } = lagoon(W, H, seed, +$("ntowns").value));
+      else { const r = procedural(W, H, preset, seed); hf = r.hf; towns = procTowns(hf, W, H, +$("ntowns").value, r.rand); }
+      render(hf, W, H, towns, `${preset}_${W}_s${seed}`);
+      status(T("doneProc", towns.length) + (preset === "lagoon" ? T("lagoonNote") : ""));
     }
   } catch (e) { status(T("error") + e.message); console.error(e); }
   $("gen").disabled = false;

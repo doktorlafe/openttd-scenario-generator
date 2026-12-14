@@ -42,7 +42,7 @@ def build_parser():
     p.add_argument("--year", type=int, default=1950, help="scenario start year")
     p.add_argument("--climate", type=int, default=0, help="0 temperate, 1 sub-arctic, 2 sub-tropical, 3 toyland")
     p.add_argument("--island-size", type=float, default=1.0, help="lagoon: island radius multiplier")
-    p.add_argument("--no-canals", action="store_true", help="lagoon: do not cut canals through islands")
+    p.add_argument("--canals", action="store_true", help="lagoon: cut (dry) channels through islands - OpenTTD does not flood them")
     p.add_argument("--causeways", type=float, default=0.4, help="lagoon: chance 0..1 of a land bridge per island")
     p.add_argument("--no-mainland", action="store_true", help="lagoon: no hilly mainland strip")
     p.add_argument("--town-layout", choices=["original", "better", "2x2", "3x3", "random"], default=None,
@@ -66,7 +66,7 @@ def main(argv=None):
     if args.preset == "lagoon":
         args.peak = args.peak or 12
         hf, towns = lagoon.generate(w, h, rng, peak=args.peak, towns=args.towns, island_size=args.island_size,
-                                    canals=not args.no_canals, causeways=args.causeways,
+                                    canals=args.canals, causeways=args.causeways,
                                     mainland=not args.no_mainland, town_size=args.town_size,
                                     pop_min=args.town_min, pop_max=args.town_max)
     else:

@@ -30,12 +30,14 @@ function ScenGenTowns::Start() {
   local roads = "";
   if (best >= 0) {
     local c = GSTown.GetLocation(best), cx = GSMap.GetTileX(c), cy = GSMap.GetTileY(c);
-    for (local y = cy - 8; y <= cy + 8; y++) {
-      for (local x = cx - 8; x <= cx + 8; x++) {
+    for (local y = cy - 10; y <= cy + 10; y++) {
+      for (local x = cx - 10; x <= cx + 10; x++) {
         local t = GSMap.GetTileIndex(x, y);
-        roads += GSRoad.IsRoadTile(t) ? "#" : (GSTile.IsWaterTile(t) ? "~" : (GSTile.IsBuildable(t) ? "." : "h"));
+        local ch = GSRoad.IsRoadTile(t) ? "#" : (GSTile.IsWaterTile(t) ? "~" : (GSTile.IsBuildable(t) ? "." : "h"));
+        if (ch != "~" && GSTile.GetSlope(t) != GSTile.SLOPE_FLAT) ch = (ch == "#") ? "=" : "s";
+        roads += ch + GSTile.GetMinHeight(t);
       }
-      roads += "/";
+      roads += "|";
     }
   }
   // The admin client may connect after we start: resend everything periodically.
