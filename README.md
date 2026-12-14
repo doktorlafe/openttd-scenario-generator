@@ -2,6 +2,11 @@
 
 *[Česká verze](README.cs.md)*
 
+<img width="1236" height="1203" alt="image" src="https://github.com/user-attachments/assets/9e6bc46e-9e77-4744-856e-dc00b954acab" />
+<img width="2353" height="1216" alt="image" src="https://github.com/user-attachments/assets/39973360-895f-4763-9393-2084f6f60eac" />
+
+
+
 A scenario generator for **vanilla OpenTTD (14+)**, with no NewGRFs or mods.
 
 - **Real places:** terrain from public elevation data (AWS Terrain Tiles) and settlements from OpenStreetMap / Wikidata, placed at their exact coordinates.
